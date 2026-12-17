@@ -63,4 +63,16 @@ public class DatabaseConfig {
 		String password = getProperty("db.password", "FELD_DB_PASSWORD", DEFAULT_PASSWORD);
 		return DriverManager.getConnection(url, user, password);
 	}
+
+	/**
+	 * Prüft, ob die Datenbank erreichbar ist. Gibt {@code null} bei Erfolg zurück,
+	 * ansonsten eine verständliche Fehlermeldung.
+	 */
+	public static String checkConnection() {
+		try (Connection conn = getConnection()) {
+			return conn.isValid(3) ? null : "Datenbankverbindung ungültig.";
+		} catch (Exception e) {
+			return e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+		}
+	}
 }

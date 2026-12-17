@@ -72,8 +72,8 @@ public class PPAWaehrendGUI extends JPanel {
 		final JTable table = new JTable(data, columnNames);
 		table.setPreferredScrollableViewportSize(new Dimension(500, 70));
 		table.setFillsViewportHeight(true);
-		table.getColumnModel().getColumn(3).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(3).setCellEditor(new ButtonEditor(new JCheckBox()));
+		table.getColumnModel().getColumn(3).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(3).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
 
 		if (DEBUG) {
 			table.addMouseListener(new MouseAdapter() {
@@ -195,30 +195,21 @@ public class PPAWaehrendGUI extends JPanel {
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
 		private static final long serialVersionUID = 1L;
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonRenderer() {
+		public ButtonRenderer(ArrayList<Student> ausgabe) {
+			this.ausgabe = ausgabe;
 			setOpaque(true);
 		}
 
 		public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 				int row, int column) {
-			DatenabrufStudent db = new DatenabrufStudent();
-			ArrayList<Student> ausgabe = db.ausgeben();
-
-			for (int i = 0; i < ausgabe.size(); i++) {
-				/*
-				 * Renderer, wenn Student noch keinem Professor zugeteilt ist
-				 */
-				if (ausgabe.get(i).getProf().getNachname() == null) {
-					if (row == i) {
-						setText((value == null) ? "" : value.toString());
-						return this;
-					}
-				} else { // alle anderen Zellen kein Renderer
-					return new JLabel((value == null) ? "" : value.toString());
-				}
+			String text = (value == null) ? "" : value.toString();
+			if (row >= 0 && row < ausgabe.size() && ausgabe.get(row).getProf().getNachname() == null) {
+				setText(text);
+				return this;
 			}
-			return new JLabel((value == null) ? "" : value.toString());
+			return new JLabel(text);
 		}
 	}
 
@@ -232,10 +223,11 @@ public class PPAWaehrendGUI extends JPanel {
 		private boolean isPushed;
 		private int buttonRow;
 		private transient DatenabrufStudent db = new DatenabrufStudent();
-		private transient ArrayList<Student> ausgabe = db.ausgeben();
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonEditor(JCheckBox checkBox) {
+		public ButtonEditor(JCheckBox checkBox, ArrayList<Student> ausgabe) {
 			super(checkBox);
+			this.ausgabe = ausgabe;
 			button = new JButton();
 			button.setOpaque(true);
 			button.addActionListener(new ActionListener() {
@@ -342,6 +334,7 @@ public class PPAWaehrendGUI extends JPanel {
 
 		// Display the window.
 		frame.pack();
+		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 	}
 

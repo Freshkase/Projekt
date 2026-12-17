@@ -75,36 +75,47 @@ public class DatenabrufStudent {
 	public ArrayList<Student> einlesen(String mtrn, String nachname, String vorname, String mail, String anmeldename,
 			String kennwort, String unternehmen, String firmenanschrift, String url, String emailu, String betreuer,
 			String telefon, String abteilung, String beginn, String ende, String themenbereich, String stelle) {
+		einlesenMitErgebnis(mtrn, nachname, vorname, mail, anmeldename, kennwort, unternehmen, firmenanschrift, url,
+				emailu, betreuer, telefon, abteilung, beginn, ende, themenbereich, stelle);
+		return new ArrayList<>();
+	}
 
-		ArrayList<Student> ausgabe = new ArrayList<>();
+	/**
+	 * Speichert einen neu registrierten Studenten mit gehashtem Passwort.
+	 * Gibt {@code null} bei Erfolg zurück, ansonsten eine Fehlermeldung.
+	 */
+	public String einlesenMitErgebnis(String mtrn, String nachname, String vorname, String mail, String anmeldename,
+			String kennwort, String unternehmen, String firmenanschrift, String url, String emailu, String betreuer,
+			String telefon, String abteilung, String beginn, String ende, String themenbereich, String stelle) {
+
 		String sql = "INSERT INTO studenten (Matrikelnummer, Nachname, Vorname, E_Mail, Anmeldename, Kennwort, Name_Unternehmen, Firmenanschrift, URL_Unternehmen, E_Mail_Unternehmen, Firmenbetreuer, Telefonnummer_Unternehmen, Abteilung, Beginn_BPS, Ende_BPS, Themenbereich_BPS, Stellenbeschreibung, Professoren_ID, Bericht, Tätigkeitsnachweis, BPS_Vortrag, Besuchsbericht) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'nein', 'nein', 'nein', ' ')";
 		try (Connection conn = DatabaseConfig.getConnection();
 				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
 			anweisung.setInt(1, Integer.parseInt(mtrn.trim()));
-			anweisung.setString(2, nachname);
-			anweisung.setString(3, vorname);
-			anweisung.setString(4, mail);
-			anweisung.setString(5, anmeldename);
-			anweisung.setString(6, kennwort);
-			anweisung.setString(7, unternehmen);
-			anweisung.setString(8, firmenanschrift);
-			anweisung.setString(9, url);
-			anweisung.setString(10, emailu);
-			anweisung.setString(11, betreuer);
-			anweisung.setString(12, telefon);
-			anweisung.setString(13, abteilung);
-			anweisung.setString(14, beginn);
-			anweisung.setString(15, ende);
-			anweisung.setString(16, themenbereich);
-			anweisung.setString(17, stelle);
+			anweisung.setString(2, nachname.trim());
+			anweisung.setString(3, vorname.trim());
+			anweisung.setString(4, mail.trim());
+			anweisung.setString(5, anmeldename.trim());
+			anweisung.setString(6, PasswordUtil.hash(kennwort));
+			anweisung.setString(7, unternehmen.trim());
+			anweisung.setString(8, firmenanschrift.trim());
+			anweisung.setString(9, url.trim());
+			anweisung.setString(10, emailu.trim());
+			anweisung.setString(11, betreuer.trim());
+			anweisung.setString(12, telefon.trim());
+			anweisung.setString(13, abteilung.trim());
+			anweisung.setString(14, beginn.trim());
+			anweisung.setString(15, ende.trim());
+			anweisung.setString(16, themenbereich.trim());
+			anweisung.setString(17, stelle.trim());
 			anweisung.executeUpdate();
+			return null;
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			return e.getMessage() != null ? e.getMessage() : "Unbekannter Datenbankfehler";
 		}
-
-		return ausgabe;
 
 	}
 

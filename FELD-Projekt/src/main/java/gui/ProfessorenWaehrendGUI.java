@@ -69,10 +69,10 @@ public class ProfessorenWaehrendGUI extends JPanel {
 		table.setPreferredScrollableViewportSize(new Dimension(500, 70));
 		table.setFillsViewportHeight(true);
 
-		table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor(new JCheckBox()));
-		table.getColumnModel().getColumn(2).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(2).setCellEditor(new ButtonEditor(new JCheckBox()));
+		table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
+		table.getColumnModel().getColumn(2).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(2).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
 		table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 		if (DEBUG) {
@@ -128,30 +128,22 @@ public class ProfessorenWaehrendGUI extends JPanel {
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
 		private static final long serialVersionUID = 1L;
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonRenderer() {
+		public ButtonRenderer(ArrayList<Student> ausgabe) {
+			this.ausgabe = ausgabe;
 			setOpaque(true);
 		}
 
 		public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 				int row, int column) {
-			DatenabrufStudent db = new DatenabrufStudent();
-			ArrayList<Student> ausgabe = db.ausgeben();
-
-			for (int i = 0; i < ausgabe.size(); i++) {
-				/*
-				 * Renderer bei Professor = null und der gesamten Spalte 2
-				 */
-				if (ausgabe.get(i).getProf().getNachname() == null || column == 2) {
-					if (row == i || column == 2) {
-						setText((value == null) ? "" : value.toString());
-						return this;
-					}
-				} else { // alle anderen Zellen kein Renderer
-					return new JLabel((value == null) ? "" : value.toString());
-				}
+			String text = (value == null) ? "" : value.toString();
+			if (row >= 0 && row < ausgabe.size()
+					&& (ausgabe.get(row).getProf().getNachname() == null || column == 2)) {
+				setText(text);
+				return this;
 			}
-			return new JLabel((value == null) ? "" : value.toString());
+			return new JLabel(text);
 		}
 	}
 
@@ -166,10 +158,11 @@ public class ProfessorenWaehrendGUI extends JPanel {
 		private int buttonRow;
 		private int buttonColumn;
 		private transient DatenabrufStudent db = new DatenabrufStudent();
-		private transient ArrayList<Student> ausgabe = db.ausgeben();
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonEditor(JCheckBox checkBox) {
+		public ButtonEditor(JCheckBox checkBox, ArrayList<Student> ausgabe) {
 			super(checkBox);
+			this.ausgabe = ausgabe;
 			button = new JButton();
 			button.setOpaque(true);
 			button.addActionListener(new ActionListener() {
@@ -300,6 +293,7 @@ public class ProfessorenWaehrendGUI extends JPanel {
 
 		// Display the window.
 		frame.pack();
+		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 	}
 

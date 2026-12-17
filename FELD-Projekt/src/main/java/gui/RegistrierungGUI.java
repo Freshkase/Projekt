@@ -115,19 +115,51 @@ public class RegistrierungGUI extends JFrame {
 		beschreibung.setFont(new Font("Lucida Grande", Font.PLAIN, 10));
 		beschreibung.setColumns(20);
 
+		JButton zurueckButton = new JButton("Zurück");
+		zurueckButton.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				AnmeldungGUI.main(null);
+				dispose();
+			}
+		});
+
 		JButton button = new JButton("Registrieren");
 		button.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
+				String loginPrefix = datenbank.RoleUtil.normalizeLoginName(mail.getText());
+				String pw = new String(kennwort.getPassword());
+				String validationError = validateInputs(
+						nachname.getText(), vorname.getText(), nummer.getText(), loginPrefix, pw,
+						unternehmenname.getText(), firmenanschrift.getText(), url.getText(),
+						mailunternehmen.getText(), firmenbetreuer.getText(), telefon.getText(),
+						abteilung.getText(), beginn.getText(), ende.getText(),
+						themenbereich.getText(), beschreibung.getText());
+				if (validationError != null) {
+					JOptionPane.showMessageDialog(RegistrierungGUI.this, validationError,
+							"Eingabe prüfen", JOptionPane.WARNING_MESSAGE);
+					return;
+				}
+
 				DatenabrufStudent db = new DatenabrufStudent();
 				/*
 				 * alle eingegebenen Daten werden in die Datenbank (Tabelle Student) eingelesen
 				 */
-				String email = mail.getText() + "@hft-stuttgart.de";
-				db.einlesen(nummer.getText(), nachname.getText(), vorname.getText(), email, mail.getText(),
-						new String(kennwort.getPassword()), unternehmenname.getText(), firmenanschrift.getText(),
+				String email = loginPrefix + "@hft-stuttgart.de";
+				String dbError = db.einlesenMitErgebnis(nummer.getText(), nachname.getText(), vorname.getText(), email,
+						loginPrefix, pw, unternehmenname.getText(), firmenanschrift.getText(),
 						url.getText(), mailunternehmen.getText(), firmenbetreuer.getText(), telefon.getText(),
 						abteilung.getText(), beginn.getText(), ende.getText(), themenbereich.getText(),
 						beschreibung.getText());
+				if (dbError != null) {
+					JOptionPane.showMessageDialog(RegistrierungGUI.this,
+							"Registrierung fehlgeschlagen:\n" + dbError,
+							"Datenbankfehler", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+
+				JOptionPane.showMessageDialog(RegistrierungGUI.this,
+						"Registrierung erfolgreich! Sie können sich jetzt mit \"" + loginPrefix + "\" anmelden.",
+						"Registrierung erfolgreich", JOptionPane.INFORMATION_MESSAGE);
 				AnmeldungGUI.main(null);
 				dispose();
 			}
@@ -204,7 +236,8 @@ public class RegistrierungGUI extends JFrame {
 														.addComponent(indexmail)))
 										.addContainerGap(203, Short.MAX_VALUE))
 								.addGroup(gl_panel.createSequentialGroup()
-										.addPreferredGap(ComponentPlacement.RELATED, 303, Short.MAX_VALUE)
+										.addComponent(zurueckButton)
+										.addPreferredGap(ComponentPlacement.RELATED, 220, Short.MAX_VALUE)
 										.addComponent(button).addGap(203))
 								.addGroup(gl_panel.createSequentialGroup().addComponent(beschreibung, 422, 422, 422)
 										.addGap(203))
@@ -310,7 +343,11 @@ public class RegistrierungGUI extends JFrame {
 						.addComponent(themenbereich, GroupLayout.PREFERRED_SIZE, 23, GroupLayout.PREFERRED_SIZE))
 				.addGap(18).addComponent(taetigkeitfix).addPreferredGap(ComponentPlacement.RELATED)
 				.addComponent(beschreibung, GroupLayout.PREFERRED_SIZE, 77, GroupLayout.PREFERRED_SIZE)
-				.addPreferredGap(ComponentPlacement.RELATED).addComponent(button).addGap(11)));
+				.addPreferredGap(ComponentPlacement.RELATED)
+				.addGroup(gl_panel.createParallelGroup(Alignment.BASELINE)
+						.addComponent(zurueckButton)
+						.addComponent(button))
+				.addGap(11)));
 		panel.setLayout(gl_panel);
 
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -329,8 +366,53 @@ public class RegistrierungGUI extends JFrame {
 						.addContainerGap(545, Short.MAX_VALUE)));
 
 		getContentPane().setLayout(groupLayout);
-		setSize(500, 500);
+		setSize(520, 520);
+		setLocationRelativeTo(null);
 		setVisible(true);
+	}
+
+	/**
+	 * Validiert die Registrierungseingaben. Gibt {@code null} bei gültigen Daten zurück,
+	 * ansonsten eine verständliche Fehlermeldung.
+	 */
+	public static String validateInputs(String nachname, String vorname, String matrikelnummer, String loginPrefix,
+			String kennwort, String unternehmen, String anschrift, String url, String emailUnternehmen,
+			String betreuer, String telefon, String abteilung, String beginn, String ende,
+			String themenbereich, String beschreibung) {
+		if (isBlank(nachname) || isBlank(vorname) || isBlank(matrikelnummer) || isBlank(loginPrefix)
+				|| isBlank(kennwort) || isBlank(unternehmen) || isBlank(anschrift) || isBlank(url)
+				|| isBlank(emailUnternehmen) || isBlank(betreuer) || isBlank(telefon) || isBlank(abteilung)
+				|| isBlank(beginn) || isBlank(ende) || isBlank(themenbereich) || isBlank(beschreibung)) {
+			return "Bitte füllen Sie alle Felder vollständig aus.";
+		}
+		try {
+			int mtr = Integer.parseInt(matrikelnummer.trim());
+			if (mtr <= 0) {
+				return "Die Matrikelnummer muss eine positive Zahl sein.";
+			}
+		} catch (NumberFormatException e) {
+			return "Die Matrikelnummer darf nur aus Ziffern bestehen.";
+		}
+		if (datenbank.RoleUtil.detectRole(loginPrefix) != datenbank.RoleUtil.Role.STUDENT) {
+			return "Der Studierenden-E-Mail-Präfix darf weder Punkt (.) noch Bindestrich (-) enthalten.";
+		}
+		if (kennwort.length() < 4) {
+			return "Das Kennwort muss mindestens 4 Zeichen lang sein.";
+		}
+		try {
+			java.time.LocalDate startDate = java.time.LocalDate.parse(beginn.trim());
+			java.time.LocalDate endDate = java.time.LocalDate.parse(ende.trim());
+			if (endDate.isBefore(startDate)) {
+				return "Das Enddatum darf nicht vor dem Beginndatum liegen.";
+			}
+		} catch (java.time.format.DateTimeParseException e) {
+			return "Bitte geben Sie Beginn und Ende im Format JJJJ-MM-TT an (z. B. 2025-03-01).";
+		}
+		return null;
+	}
+
+	private static boolean isBlank(String value) {
+		return value == null || value.trim().isEmpty();
 	}
 
 	public static void main(final String[] args) throws Exception {

@@ -80,10 +80,10 @@ public class PPANachGUI extends JPanel {
 		final JTable table = new JTable(data, columnNames);
 		table.setPreferredScrollableViewportSize(new Dimension(500, 70));
 		table.setFillsViewportHeight(true);
-		table.getColumnModel().getColumn(6).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(6).setCellEditor(new ButtonEditor(new JCheckBox()));
-		table.getColumnModel().getColumn(7).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(7).setCellEditor(new ButtonEditor(new JCheckBox()));
+		table.getColumnModel().getColumn(6).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(6).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
+		table.getColumnModel().getColumn(7).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(7).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
 		table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 		if (DEBUG) {
@@ -221,31 +221,22 @@ public class PPANachGUI extends JPanel {
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
 		private static final long serialVersionUID = 1L;
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonRenderer() {
+		public ButtonRenderer(ArrayList<Student> ausgabe) {
+			this.ausgabe = ausgabe;
 			setOpaque(true);
 		}
 
 		public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 				int row, int column) {
-			DatenabrufStudent db = new DatenabrufStudent();
-			ArrayList<Student> ausgabe = db.ausgeben();
-			Collections.sort(ausgabe, new MyComparator3());
-
-			for (int i = 0; i < ausgabe.size(); i++) {
-				/*
-				 * Renderer, wenn Besuchsbericht verfasst wurde und in Spalte 7
-				 */
-				if ((!ausgabe.get(i).getBesuchsbericht().equals(" ")) || column == 7) {
-					if (row == i || column == 7) {
-						setText((value == null) ? "" : value.toString());
-						return this;
-					}
-				} else { // alle anderen Zellen kein Renderer
-					return new JLabel((value == null) ? "" : value.toString());
-				}
+			String text = (value == null) ? "" : value.toString();
+			if (row >= 0 && row < ausgabe.size()
+					&& (!ausgabe.get(row).getBesuchsbericht().equals(" ") || column == 7)) {
+				setText(text);
+				return this;
 			}
-			return new JLabel((value == null) ? "" : value.toString());
+			return new JLabel(text);
 		}
 	}
 
@@ -261,11 +252,11 @@ public class PPANachGUI extends JPanel {
 		private boolean isPushed;
 		private int buttonRow;
 		private int buttonColumn;
-		private transient DatenabrufStudent db = new DatenabrufStudent();
-		private transient ArrayList<Student> ausgabe = db.ausgeben();
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonEditor(JCheckBox checkBox) {
+		public ButtonEditor(JCheckBox checkBox, ArrayList<Student> ausgabe) {
 			super(checkBox);
+			this.ausgabe = ausgabe;
 			button = new JButton();
 			button.setOpaque(true);
 			button.addActionListener(new ActionListener() {
@@ -383,6 +374,7 @@ public class PPANachGUI extends JPanel {
 
 		// Display the window.
 		frame.pack();
+		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 	}
 

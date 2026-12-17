@@ -24,9 +24,7 @@ import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.TableCellRenderer;
 
-import datenbank.DatenabrufProfessor;
 import datenbank.DatenabrufStudent;
-import objekte.Professor;
 import objekte.Student;
 import sortierung.MyComparator4;
 
@@ -66,8 +64,8 @@ public class StudierendensekretariatGUI extends JPanel {
 		table.setPreferredScrollableViewportSize(new Dimension(500, 70));
 		table.setFillsViewportHeight(true);
 
-		table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer());
-		table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor(new JCheckBox()));
+		table.getColumnModel().getColumn(4).setCellRenderer(new ButtonRenderer(ausgabe));
+		table.getColumnModel().getColumn(4).setCellEditor(new ButtonEditor(new JCheckBox(), ausgabe));
 		table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 		if (DEBUG) {
@@ -124,31 +122,21 @@ public class StudierendensekretariatGUI extends JPanel {
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
 		private static final long serialVersionUID = 1L;
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonRenderer() {
+		public ButtonRenderer(ArrayList<Student> ausgabe) {
+			this.ausgabe = ausgabe;
 			setOpaque(true);
 		}
 
 		public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 				int row, int column) {
-			DatenabrufStudent db = new DatenabrufStudent();
-			ArrayList<Student> ausgabe = db.ausgeben();
-			Collections.sort(ausgabe, new MyComparator4());
-
-			for (int i = 0; i < ausgabe.size(); i++) {
-				/*
-				 * Renderer bei Tätigkeitsnachweis "nein"
-				 */
-				if (ausgabe.get(i).getTätigkeitsnachweis().equals("nein")) {
-					if (row == i) {
-						setText((value == null) ? "" : value.toString());
-						return this;
-					}
-				} else { // alle anderen Zellen kein Renderer
-					return new JLabel((value == null) ? "" : value.toString());
-				}
+			String text = (value == null) ? "" : value.toString();
+			if (row >= 0 && row < ausgabe.size() && ausgabe.get(row).getTätigkeitsnachweis().equals("nein")) {
+				setText(text);
+				return this;
 			}
-			return new JLabel((value == null) ? "" : value.toString());
+			return new JLabel(text);
 		}
 	}
 
@@ -164,10 +152,11 @@ public class StudierendensekretariatGUI extends JPanel {
 		private boolean isPushed;
 		private int buttonRow;
 		private transient DatenabrufStudent db = new DatenabrufStudent();
-		private transient ArrayList<Student> ausgabe = db.ausgeben();
+		private final transient ArrayList<Student> ausgabe;
 
-		public ButtonEditor(JCheckBox checkBox) {
+		public ButtonEditor(JCheckBox checkBox, ArrayList<Student> ausgabe) {
 			super(checkBox);
+			this.ausgabe = ausgabe;
 			button = new JButton();
 			button.setOpaque(true);
 			button.addActionListener(new ActionListener() {
@@ -179,8 +168,6 @@ public class StudierendensekretariatGUI extends JPanel {
 
 		public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row,
 				int column) {
-			Collections.sort(ausgabe, new MyComparator4());
-
 				/*
 				 * Button bei Tätigkeitsnachweis "nein"
 				 */
@@ -218,13 +205,8 @@ public class StudierendensekretariatGUI extends JPanel {
 					 */
 
 					if (option == JOptionPane.YES_OPTION) {
-						DatenabrufProfessor db2 = new DatenabrufProfessor();
-						ArrayList<Professor> ausgabeprof = db2.ausgeben();
 						int nummer = ausgabe.get(buttonRow).getMatrikelnr();
-						for (int i = 1; i < ausgabeprof.size(); i++) {
-							db.einlesentätigkeitsnachweis(nummer);
-
-						} 
+						db.einlesentätigkeitsnachweis(nummer);
 						frame.dispose();
 						new StudierendensekretariatGUI(anmeldename);
 						StudierendensekretariatGUI.main(null);
@@ -265,6 +247,7 @@ public class StudierendensekretariatGUI extends JPanel {
 
 		// Display the window.
 		frame.pack();
+		frame.setLocationRelativeTo(null);
 		frame.setVisible(true);
 	}
 

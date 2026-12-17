@@ -35,11 +35,23 @@ public class Student extends Person {
 
 		// Formatierung vom Datum Beginn BPS und Ende BPS (in Datenbank amerikanisch
 		// formatiert)
-		String beginnRichtig[] = beginn.split("-");
-		this.beginn = beginnRichtig[2] + "." + beginnRichtig[1] + "." + beginnRichtig[0];
+		this.beginn = formatDate(beginn);
+		this.ende = formatDate(ende);
+	}
 
-		String endeRichtig[] = ende.split("-");
-		this.ende = endeRichtig[2] + "." + endeRichtig[1] + "." + endeRichtig[0];
+	/**
+	 * Formatiert ein ISO-Datum (YYYY-MM-DD) in das deutsche Format (DD.MM.YYYY).
+	 * Bereits anders formatierte oder leere Werte werden sicher unverändert zurückgegeben.
+	 */
+	public static String formatDate(String isoDate) {
+		if (isoDate == null || isoDate.isBlank()) {
+			return "";
+		}
+		String[] parts = isoDate.trim().split("-");
+		if (parts.length == 3) {
+			return parts[2] + "." + parts[1] + "." + parts[0];
+		}
+		return isoDate.trim();
 	}
 
 	public int getMatrikelnr() {
