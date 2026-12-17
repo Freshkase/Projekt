@@ -12,12 +12,17 @@ import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
+import datenbank.DatabaseConfig;
 
 /**
  * diese Klasse Mail2 erstellt und versendet eine E-Mail an das Prüfungsamt,
  * wenn das BPS abgeschlossen ist (ausgelöst durch das PPA)
  */
 public class Mail2 {
+
+	private static final String SUBJECT = "FELD";
+	private static final String BODY = "Sehr geehrtes Prüfungsamt, \n\nhiermit übersenden wir Ihnen die vollständige Liste aller Praxissemesterabsolventen zur Überprüfung und Eintragung des erfolgreichen Bestehens.\n\nMit freundlichen Grüßen\ndas FELD-Team\n\nDiese E-Mail wurde autogeneriert. ";
+	private static final String ATTACHMENT = "Ergebnisse_BPS.csv";
 
 	private static Message prepareMessage(Session session, String myAccount, String empfaenger) throws Exception {
 		Message message = new MimeMessage(session);
@@ -26,7 +31,7 @@ public class Mail2 {
 
 		// Empfänger der Mail festlegen
 		message.addRecipient(Message.RecipientType.TO, new InternetAddress(empfaenger));
-		message.setSubject("FELD");
+		message.setSubject(SUBJECT);
 
 		// Multipart-Message ("Wrapper") erstellen
 		Multipart multipart = new MimeMultipart();
@@ -35,15 +40,14 @@ public class Mail2 {
 		BodyPart messageBodyPart = new MimeBodyPart();
 
 		// Textteil des Body-Parts
-		messageBodyPart.setText(
-				"Sehr geehrtes Prüfungsamt, \n\nhiermit übersenden wir Ihnen die vollständige Liste aller Praxissemesterabsolventen zur Überprüfung und Eintragung des erfolgreichen Bestehens.\n\nMit freundlichen Grüßen\ndas FELD-Team\n\nDiese E-Mail wurde autogeneriert. ");
+		messageBodyPart.setText(BODY);
 
 		// Body-Part dem Multipart-Wrapper hinzufügen
 		multipart.addBodyPart(messageBodyPart);
 
 		// Anhang einfügen
 		MimeBodyPart attachmentPart = new MimeBodyPart();
-		attachmentPart.attachFile("Ergebnisse_BPS.csv");
+		attachmentPart.attachFile(ATTACHMENT);
 		multipart.addBodyPart(attachmentPart);
 
 		// Message fertigstellen, indem sie mit dem Multipart-Content ausgestattet wird
@@ -54,17 +58,31 @@ public class Mail2 {
 
 	public void send() {
 
+		String empfaenger = DatabaseConfig.getProperty(
+				"mail.pruefungsamt", "FELD_MAIL_PRUEFUNGSAMT", "pruefungsamt@example.com");
+
+		boolean mailEnabled = Boolean.parseBoolean(
+				DatabaseConfig.getProperty("mail.enabled", "FELD_MAIL_ENABLED", "false"));
+		if (!mailEnabled) {
+			System.out.println("=== [SIMULIERTER E-MAIL-VERSAND] ===");
+			System.out.println("Betreff: " + SUBJECT);
+			System.out.println("Empfänger: " + empfaenger);
+			System.out.println("Anhang: " + ATTACHMENT);
+			System.out.println("Text:\n" + BODY);
+			System.out.println("====================================");
+			return;
+		}
+
+		String smtpHost = DatabaseConfig.getProperty("mail.smtp.host", "FELD_MAIL_HOST", "");
+		String smtpPort = DatabaseConfig.getProperty("mail.smtp.port", "FELD_MAIL_PORT", "587");
+		String myAccount = DatabaseConfig.getProperty("mail.username", "FELD_MAIL_USER", "");
+		String myPassword = DatabaseConfig.getProperty("mail.password", "FELD_MAIL_PASSWORD", "");
+
 		Properties properties = new Properties();
 		properties.put("mail.smtp.auth", "true");
 		properties.put("mail.smtp.starttls.enable", "true");
-		properties.put("mail.smtp.host", "smtp.web.de");
-		properties.put("mail.smtp.port", "587");
-
-		String myAccount = "feld-projekt@web.de";
-		String myPassword = "feld#0922";
-
-		// hier wird die Mail-Adresse des Prüfungsamts eingetragen
-		String empfaenger = "22scda1bwi@hft-stuttgart.de";
+		properties.put("mail.smtp.host", smtpHost);
+		properties.put("mail.smtp.port", smtpPort);
 
 		Session session = Session.getInstance(properties, new Authenticator() {
 			@Override
@@ -79,7 +97,6 @@ public class Mail2 {
 			Transport.send(message); // E-Mail senden!
 			System.out.println("E-Mail erfolgreich versendet!");
 		} catch (Exception e1) {
-			// TODO Auto-generated catch block
 			e1.printStackTrace();
 		}
 	}

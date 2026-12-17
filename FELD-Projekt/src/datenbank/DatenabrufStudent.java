@@ -1,7 +1,7 @@
 package datenbank;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -23,23 +23,11 @@ public class DatenabrufStudent {
 	 */
 	public ArrayList<Student> ausgeben() {
 
-		Connection conn = null;
-
-		String url = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
 		ArrayList<Student> ausgabe = new ArrayList<>();
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			ResultSet rs = anweisung.executeQuery(
-					"SELECT studenten.Anmeldename, studenten.Nachname, studenten.Vorname, studenten.Matrikelnummer, studenten.E_Mail, studenten.Name_Unternehmen, studenten.Bericht, studenten.Tätigkeitsnachweis, studenten.BPS_Vortrag, professoren.Professoren_ID, professoren.Nachname, professoren.Vorname, studenten.kennwort, studenten.Beginn_BPS, studenten.Ende_BPS, studenten.Besuchsbericht, professoren.Anmeldename FROM studenten, professoren WHERE studenten.Professoren_ID=professoren.Professoren_ID");
+		String sql = "SELECT studenten.Anmeldename, studenten.Nachname, studenten.Vorname, studenten.Matrikelnummer, studenten.E_Mail, studenten.Name_Unternehmen, studenten.Bericht, studenten.Tätigkeitsnachweis, studenten.BPS_Vortrag, professoren.Professoren_ID, professoren.Nachname, professoren.Vorname, studenten.kennwort, studenten.Beginn_BPS, studenten.Ende_BPS, studenten.Besuchsbericht, professoren.Anmeldename FROM studenten, professoren WHERE studenten.Professoren_ID=professoren.Professoren_ID";
+		try (Connection conn = DatabaseConfig.getConnection();
+				Statement anweisung = conn.createStatement();
+				ResultSet rs = anweisung.executeQuery(sql)) {
 
 			while (rs.next()) {
 				ausgabe.add(new Student(rs.getString(1), rs.getString(2), rs.getString(3),
@@ -51,7 +39,6 @@ public class DatenabrufStudent {
 			}
 
 			Collections.sort(ausgabe, new MyComparator2());
-			conn.close();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -89,29 +76,29 @@ public class DatenabrufStudent {
 			String kennwort, String unternehmen, String firmenanschrift, String url, String emailu, String betreuer,
 			String telefon, String abteilung, String beginn, String ende, String themenbereich, String stelle) {
 
-		Connection conn = null;
-
-		String url2 = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
 		ArrayList<Student> ausgabe = new ArrayList<>();
-		try {
-			Class.forName(driver);
+		String sql = "INSERT INTO studenten (Matrikelnummer, Nachname, Vorname, E_Mail, Anmeldename, Kennwort, Name_Unternehmen, Firmenanschrift, URL_Unternehmen, E_Mail_Unternehmen, Firmenbetreuer, Telefonnummer_Unternehmen, Abteilung, Beginn_BPS, Ende_BPS, Themenbereich_BPS, Stellenbeschreibung, Professoren_ID, Bericht, Tätigkeitsnachweis, BPS_Vortrag, Besuchsbericht) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'nein', 'nein', 'nein', ' ')";
+		try (Connection conn = DatabaseConfig.getConnection();
+				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
-			conn = DriverManager.getConnection(url2 + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			String uebergabe = "INSERT INTO STUDENTEN (Matrikelnummer, Nachname, Vorname, E_Mail, Anmeldename, Kennwort, Name_Unternehmen, Firmenanschrift, URL_Unternehmen, E_Mail_Unternehmen, Firmenbetreuer, Telefonnummer_Unternehmen, Abteilung, Beginn_BPS, Ende_BPS, Themenbereich_BPS, Stellenbeschreibung, Professoren_ID, Bericht, Tätigkeitsnachweis, BPS_Vortrag, Besuchsbericht) VALUES ("
-					+ mtrn + ", '" + nachname + "', '" + vorname + "', '" + mail + "', '" + anmeldename + "', '"
-					+ kennwort + "', '" + unternehmen + "', '" + firmenanschrift + "', '" + url + "', '" + emailu
-					+ "', '" + betreuer + "', '" + telefon + "', '" + abteilung + "', '" + beginn + "', '" + ende
-					+ "', '" + themenbereich + "', '" + stelle + "', '0', 'nein', 'nein', 'nein', ' ')";
-			anweisung.executeUpdate(uebergabe);
-
-			conn.close();
+			anweisung.setInt(1, Integer.parseInt(mtrn.trim()));
+			anweisung.setString(2, nachname);
+			anweisung.setString(3, vorname);
+			anweisung.setString(4, mail);
+			anweisung.setString(5, anmeldename);
+			anweisung.setString(6, kennwort);
+			anweisung.setString(7, unternehmen);
+			anweisung.setString(8, firmenanschrift);
+			anweisung.setString(9, url);
+			anweisung.setString(10, emailu);
+			anweisung.setString(11, betreuer);
+			anweisung.setString(12, telefon);
+			anweisung.setString(13, abteilung);
+			anweisung.setString(14, beginn);
+			anweisung.setString(15, ende);
+			anweisung.setString(16, themenbereich);
+			anweisung.setString(17, stelle);
+			anweisung.executeUpdate();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -131,24 +118,13 @@ public class DatenabrufStudent {
 	 */
 	public void aendern(int id, int nummer) {
 
-		Connection conn = null;
+		String sql = "UPDATE studenten SET Professoren_ID = ? WHERE Matrikelnummer = ?";
+		try (Connection conn = DatabaseConfig.getConnection();
+				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
-		String url2 = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url2 + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			String uebergabe = "UPDATE STUDENTEN SET Professoren_ID = " + id + " WHERE Matrikelnummer = " + nummer;
-			anweisung.executeUpdate(uebergabe);
-
-			conn.close();
+			anweisung.setInt(1, id);
+			anweisung.setInt(2, nummer);
+			anweisung.executeUpdate();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -163,31 +139,17 @@ public class DatenabrufStudent {
 	 * @return ArrayList vom Typ Unternehmen
 	 */
 	public ArrayList<Unternehmen> ausUnternehmen() {
-		Connection conn = null;
-
-		String url = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
 		ArrayList<Unternehmen> ausgaben = new ArrayList<>();
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			ResultSet rs = anweisung.executeQuery(
-					"SELECT studenten.Name_Unternehmen, studenten.Firmenanschrift, studenten.URL_Unternehmen, studenten.E_Mail_Unternehmen, studenten.Firmenbetreuer, studenten.Telefonnummer_Unternehmen, studenten.Abteilung, studenten.Beginn_BPS, studenten.Ende_BPS, studenten.Themenbereich_BPS, studenten.Stellenbeschreibung, studenten.Anmeldename FROM studenten");
+		String sql = "SELECT studenten.Name_Unternehmen, studenten.Firmenanschrift, studenten.URL_Unternehmen, studenten.E_Mail_Unternehmen, studenten.Firmenbetreuer, studenten.Telefonnummer_Unternehmen, studenten.Abteilung, studenten.Beginn_BPS, studenten.Ende_BPS, studenten.Themenbereich_BPS, studenten.Stellenbeschreibung, studenten.Anmeldename FROM studenten";
+		try (Connection conn = DatabaseConfig.getConnection();
+				Statement anweisung = conn.createStatement();
+				ResultSet rs = anweisung.executeQuery(sql)) {
 
 			while (rs.next()) {
 				ausgaben.add(new Unternehmen(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
 						rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9),
 						rs.getString(10), rs.getString(11), rs.getString(12)));
 			}
-
-			conn.close();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -205,24 +167,12 @@ public class DatenabrufStudent {
 	 */
 	public void einlesenbericht(int nummer) {
 
-		Connection conn = null;
+		String sql = "UPDATE studenten SET Bericht = 'ja' WHERE Matrikelnummer = ?";
+		try (Connection conn = DatabaseConfig.getConnection();
+				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
-		String url2 = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url2 + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			String uebergabe = "UPDATE STUDENTEN SET Bericht = 'ja'  WHERE Matrikelnummer = " + nummer;
-			anweisung.executeUpdate(uebergabe);
-
-			conn.close();
+			anweisung.setInt(1, nummer);
+			anweisung.executeUpdate();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -238,24 +188,12 @@ public class DatenabrufStudent {
 	 */
 	public void aendernVortrag(int nummer) {
 
-		Connection conn = null;
+		String sql = "UPDATE studenten SET BPS_Vortrag = 'ja' WHERE Matrikelnummer = ?";
+		try (Connection conn = DatabaseConfig.getConnection();
+				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
-		String url2 = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url2 + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			String uebergabe = "UPDATE STUDENTEN SET BPS_Vortrag = 'ja' WHERE Matrikelnummer = " + nummer;
-			anweisung.executeUpdate(uebergabe);
-
-			conn.close();
+			anweisung.setInt(1, nummer);
+			anweisung.executeUpdate();
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -272,24 +210,12 @@ public class DatenabrufStudent {
 	 */
 	public void einlesentätigkeitsnachweis(int nummer) {
 
-		Connection conn = null;
+		String sql = "UPDATE studenten SET Tätigkeitsnachweis = 'ja' WHERE Matrikelnummer = ?";
+		try (Connection conn = DatabaseConfig.getConnection();
+				PreparedStatement anweisung = conn.prepareStatement(sql)) {
 
-		String url2 = "jdbc:mysql://3.69.96.96:3306/";
-		String dbName = "db1";
-		String driver = "com.mysql.cj.jdbc.Driver";
-		String username = "db1";
-		String password = "!db1.wip23?";
-
-		try {
-			Class.forName(driver);
-
-			conn = DriverManager.getConnection(url2 + dbName, username, password);
-
-			Statement anweisung = conn.createStatement();
-			String uebergabe = "UPDATE STUDENTEN SET Tätigkeitsnachweis = 'ja'  WHERE Matrikelnummer = " + nummer;
-			anweisung.executeUpdate(uebergabe);
-
-			conn.close();
+			anweisung.setInt(1, nummer);
+			anweisung.executeUpdate();
 
 		} catch (Exception e) {
 			e.printStackTrace();
