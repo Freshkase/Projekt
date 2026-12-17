@@ -24,13 +24,13 @@ import objekte.Student;
  * Studenten-Maske
  */
 public class StudentGUI extends JPanel {
-	private boolean DEBUG = false;
+	private static final long serialVersionUID = 1L;
 	private static String anmeldename;
 	private static JFrame frame;
 
 	public StudentGUI(String anmeldename) {
 
-		this.anmeldename = anmeldename;
+		StudentGUI.anmeldename = anmeldename;
 
 		DatenabrufStudent db = new DatenabrufStudent();
 		ArrayList<Student> ausgabe = db.ausgeben();
@@ -103,8 +103,7 @@ public class StudentGUI extends JPanel {
 		AbmeldeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				frame.dispose();
-				AnmeldungGUI neu = new AnmeldungGUI();
-				neu.main(null);
+				AnmeldungGUI.main(null);
 			}
 		});
 

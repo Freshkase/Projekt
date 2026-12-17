@@ -7,7 +7,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,13 +35,14 @@ import javax.swing.ListSelectionModel;
  * Professoren-Maske während der Zuteilung
  */
 public class ProfessorenWaehrendGUI extends JPanel {
+	private static final long serialVersionUID = 1L;
 	private boolean DEBUG = false;
 	private static String anmeldename;
 	private static JFrame frame;
 
 	public ProfessorenWaehrendGUI(String anmeldename) {
 
-		this.anmeldename = anmeldename;
+		ProfessorenWaehrendGUI.anmeldename = anmeldename;
 
 		/*
 		 * die in der Datenbank (Tabelle Studenten) befindlichen Daten werden ausgelesen
@@ -98,14 +98,14 @@ public class ProfessorenWaehrendGUI extends JPanel {
 				}
 			});
 		}
+
 		JScrollPane scrollbar = new JScrollPane(table);
 
 		JButton AbmeldeButton = new JButton("Abmelden");
 		AbmeldeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				frame.dispose();
-				AnmeldungGUI neu = new AnmeldungGUI();
-				neu.main(null);
+				AnmeldungGUI.main(null);
 			}
 		});
 
@@ -127,6 +127,8 @@ public class ProfessorenWaehrendGUI extends JPanel {
 	 * TableCellRenderer für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
+		private static final long serialVersionUID = 1L;
+
 		public ButtonRenderer() {
 			setOpaque(true);
 		}
@@ -157,13 +159,14 @@ public class ProfessorenWaehrendGUI extends JPanel {
 	 * TableCellEditor für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonEditor extends DefaultCellEditor {
+		private static final long serialVersionUID = 1L;
 		protected JButton button;
 		private String label;
 		private boolean isPushed;
 		private int buttonRow;
 		private int buttonColumn;
-		private DatenabrufStudent db = new DatenabrufStudent();
-		private ArrayList<Student> ausgabe = db.ausgeben();
+		private transient DatenabrufStudent db = new DatenabrufStudent();
+		private transient ArrayList<Student> ausgabe = db.ausgeben();
 
 		public ButtonEditor(JCheckBox checkBox) {
 			super(checkBox);
@@ -261,8 +264,8 @@ public class ProfessorenWaehrendGUI extends JPanel {
 							}
 						}
 						frame.dispose();
-						ProfessorenWaehrendGUI neu = new ProfessorenWaehrendGUI(anmeldename);
-						neu.main(null);
+						new ProfessorenWaehrendGUI(anmeldename);
+						ProfessorenWaehrendGUI.main(null);
 
 					}
 

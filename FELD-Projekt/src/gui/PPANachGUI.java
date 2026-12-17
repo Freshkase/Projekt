@@ -29,7 +29,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
-import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.table.TableCellRenderer;
 import datenbank.DatenabrufStudent;
 import mail.Mail2;
@@ -41,13 +40,14 @@ import sortierung.MyComparator5;
  * PPA-Maske nach Zuteilung
  */
 public class PPANachGUI extends JPanel {
+	private static final long serialVersionUID = 1L;
 	private boolean DEBUG = false;
 	private static String anmeldename;
 	private static JFrame frame;
 
 	public PPANachGUI(String anmeldename) {
 
-		this.anmeldename = anmeldename;
+		PPANachGUI.anmeldename = anmeldename;
 
 		/*
 		 * die in der Datenbank (Tabelle Studenten) befindlichen Daten werden ausgelesen
@@ -164,14 +164,13 @@ public class PPANachGUI extends JPanel {
 					}
 
 					writer.write(sb.toString());
-					writer.close();
+					writer.flush();
 					Mail2 mail = new Mail2();
 					mail.send();
 					JOptionPane.showMessageDialog(null, "Die E-Mail wurde erfolgreich an das Prüfungsamt versendet.",
 							"Bestätigung", JOptionPane.INFORMATION_MESSAGE);
 
 				} catch (FileNotFoundException e1) {
-					// TODO Auto-generated catch block
 					e1.printStackTrace();
 				}
 			}
@@ -182,8 +181,7 @@ public class PPANachGUI extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 
 				frame.dispose();
-				AnmeldungGUI neu = new AnmeldungGUI();
-				neu.main(null);
+				AnmeldungGUI.main(null);
 			}
 		});
 
@@ -222,6 +220,8 @@ public class PPANachGUI extends JPanel {
 	 * TableCellRenderer für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
+		private static final long serialVersionUID = 1L;
+
 		public ButtonRenderer() {
 			setOpaque(true);
 		}
@@ -253,6 +253,7 @@ public class PPANachGUI extends JPanel {
 	 * TableCellEditor für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonEditor extends DefaultCellEditor {
+		private static final long serialVersionUID = 1L;
 		protected JButton button;
 
 		private String label;
@@ -260,8 +261,8 @@ public class PPANachGUI extends JPanel {
 		private boolean isPushed;
 		private int buttonRow;
 		private int buttonColumn;
-		private DatenabrufStudent db = new DatenabrufStudent();
-		private ArrayList<Student> ausgabe = db.ausgeben();
+		private transient DatenabrufStudent db = new DatenabrufStudent();
+		private transient ArrayList<Student> ausgabe = db.ausgeben();
 
 		public ButtonEditor(JCheckBox checkBox) {
 			super(checkBox);
@@ -326,8 +327,8 @@ public class PPANachGUI extends JPanel {
 							db.aendernVortrag(ausgabe.get(buttonRow).getMatrikelnr());
 							ausgabe.clear();
 							frame.dispose();
-							PPANachGUI neu = new PPANachGUI(anmeldename);
-							neu.main(null);
+							new PPANachGUI(anmeldename);
+							PPANachGUI.main(null);
 						}
 					} else {
 						JOptionPane.showMessageDialog(null, "BPS-Vortrag wurde schon auf ja gesetzt",

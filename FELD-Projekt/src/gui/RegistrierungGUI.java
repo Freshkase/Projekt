@@ -15,6 +15,7 @@ import java.awt.event.ActionEvent;
  * Registrierungsmaske
  */
 public class RegistrierungGUI extends JFrame {
+	private static final long serialVersionUID = 1L;
 	private JTextField nachname;
 	private JTextField vorname;
 	private JTextField nummer;
@@ -123,11 +124,11 @@ public class RegistrierungGUI extends JFrame {
 				 */
 				String email = mail.getText() + "@hft-stuttgart.de";
 				db.einlesen(nummer.getText(), nachname.getText(), vorname.getText(), email, mail.getText(),
-						kennwort.getText(), unternehmenname.getText(), firmenanschrift.getText(), url.getText(),
-						mailunternehmen.getText(), firmenbetreuer.getText(), telefon.getText(), abteilung.getText(),
-						beginn.getText(), ende.getText(), themenbereich.getText(), beschreibung.getText());
-				AnmeldungGUI anmeldung = new AnmeldungGUI();
-				anmeldung.main(null);
+						new String(kennwort.getPassword()), unternehmenname.getText(), firmenanschrift.getText(),
+						url.getText(), mailunternehmen.getText(), firmenbetreuer.getText(), telefon.getText(),
+						abteilung.getText(), beginn.getText(), ende.getText(), themenbereich.getText(),
+						beschreibung.getText());
+				AnmeldungGUI.main(null);
 				dispose();
 			}
 		});

@@ -36,6 +36,7 @@ import javax.swing.ListSelectionModel;
  * Professoren-Maske nach der Zuteilung
  */
 public class ProfessorenNachGUI extends JPanel {
+	private static final long serialVersionUID = 1L;
 	private boolean DEBUG = false;
 	private static String anmeldename;
 	private static JFrame frame;
@@ -45,7 +46,7 @@ public class ProfessorenNachGUI extends JPanel {
 
 	public ProfessorenNachGUI(String anmeldename) {
 
-		this.anmeldename = anmeldename;
+		ProfessorenNachGUI.anmeldename = anmeldename;
 
 		/*
 		 * die in der Datenbank (Tabelle Studenten) befindlichen Daten werden ausgelesen
@@ -133,8 +134,7 @@ public class ProfessorenNachGUI extends JPanel {
 		AbmeldeButton.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				frame.dispose();
-				AnmeldungGUI neu = new AnmeldungGUI();
-				neu.main(null);
+				AnmeldungGUI.main(null);
 
 			}
 		});
@@ -157,6 +157,8 @@ public class ProfessorenNachGUI extends JPanel {
 	 * TableCellRenderer für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
+		private static final long serialVersionUID = 1L;
+
 		public ButtonRenderer() {
 			setOpaque(true);
 		}
@@ -185,6 +187,7 @@ public class ProfessorenNachGUI extends JPanel {
 	 * TableCellEditor für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonEditor extends DefaultCellEditor {
+		private static final long serialVersionUID = 1L;
 		protected JButton button;
 		private String label;
 		private boolean isPushed;
@@ -251,8 +254,8 @@ public class ProfessorenNachGUI extends JPanel {
 							verkuerzt2.clear();
 							unique.clear();
 							frame.dispose();
-							ProfessorenNachGUI neu = new ProfessorenNachGUI(anmeldename);
-							neu.main(null);
+							new ProfessorenNachGUI(anmeldename);
+							ProfessorenNachGUI.main(null);
 
 						}
 					} else {
@@ -292,8 +295,8 @@ public class ProfessorenNachGUI extends JPanel {
 						unique.clear();
 						frame.dispose();
 
-						ProfessorenNachGUI neue = new ProfessorenNachGUI(anmeldename);
-						neue.main(null);
+						new ProfessorenNachGUI(anmeldename);
+						ProfessorenNachGUI.main(null);
 
 					}
 

@@ -148,7 +148,7 @@ public class AnmeldungGUI {
 			public void actionPerformed(ActionEvent e) {
 
 				String name = textField.getText();
-				String passwort = passwordField.getText();
+				String passwort = new String(passwordField.getPassword());
 
 				DatenabrufStatus dbstatus = new DatenabrufStatus();
 
@@ -171,8 +171,8 @@ public class AnmeldungGUI {
 						for (int i = 0; i < ausgabeppa.size(); i++) {
 							if (name.equals(ausgabeppa.get(i).getAnmeldename())) {
 								if (ausgabeppa.get(i).getKennwort().equals(passwort)) {
-									PPAWaehrendGUI ppa = new PPAWaehrendGUI(name);
-									ppa.main(null);
+									new PPAWaehrendGUI(name);
+									PPAWaehrendGUI.main(null);
 									frame.dispose();
 								}
 								/*
@@ -211,8 +211,8 @@ public class AnmeldungGUI {
 						for (int i = 0; i < ausgabestudent.size(); i++) {
 							if (name.equals(ausgabestudent.get(i).getAnmeldename())) {
 								if (ausgabestudent.get(i).getKennwort().equals(passwort)) {
-									StudentGUI student = new StudentGUI(name);
-									student.main(null);
+									new StudentGUI(name);
+									StudentGUI.main(null);
 									frame.dispose();
 								}
 								/*
@@ -261,8 +261,8 @@ public class AnmeldungGUI {
 							for (int i = 0; i < ausgabeprofessor.size(); i++) {
 								if (name.equals(ausgabeprofessor.get(i).getAnmeldename())) {
 									if (ausgabeprofessor.get(i).getKennwort().equals(passwort)) {
-										ProfessorenWaehrendGUI professor = new ProfessorenWaehrendGUI(name);
-										professor.main(null);
+										new ProfessorenWaehrendGUI(name);
+										ProfessorenWaehrendGUI.main(null);
 										frame.dispose();
 									}
 									/*
@@ -297,8 +297,8 @@ public class AnmeldungGUI {
 						for (int i = 0; i < ausgabeppa.size(); i++) {
 							if (name.equals(ausgabeppa.get(i).getAnmeldename())) {
 								if (ausgabeppa.get(i).getKennwort().equals(passwort)) {
-									PPANachGUI ppa = new PPANachGUI(name);
-									ppa.main(null);
+									new PPANachGUI(name);
+									PPANachGUI.main(null);
 									frame.dispose();
 								}
 								/*
@@ -337,8 +337,8 @@ public class AnmeldungGUI {
 						for (int i = 0; i < ausgabestudent.size(); i++) {
 							if (name.equals(ausgabestudent.get(i).getAnmeldename())) {
 								if (ausgabestudent.get(i).getKennwort().equals(passwort)) {
-									StudentGUI student = new StudentGUI(name);
-									student.main(null);
+									new StudentGUI(name);
+									StudentGUI.main(null);
 									frame.dispose();
 								}
 								/*
@@ -376,8 +376,8 @@ public class AnmeldungGUI {
 							for (int i = 0; i < ausgabesk.size(); i++) {
 								if (name.equals(ausgabesk.get(i).getAnmeldename())) {
 									if (ausgabesk.get(i).getKennwort().equals(passwort)) {
-										StudierendensekretariatGUI sk = new StudierendensekretariatGUI(name);
-										sk.main(null);
+										new StudierendensekretariatGUI(name);
+										StudierendensekretariatGUI.main(null);
 										frame.dispose();
 									}
 									/*
@@ -401,8 +401,8 @@ public class AnmeldungGUI {
 							for (int i = 0; i < ausgabeprofessor.size(); i++) {
 								if (name.equals(ausgabeprofessor.get(i).getAnmeldename())) {
 									if (ausgabeprofessor.get(i).getKennwort().equals(passwort)) {
-										ProfessorenNachGUI professor = new ProfessorenNachGUI(name);
-										professor.main(null);
+										new ProfessorenNachGUI(name);
+										ProfessorenNachGUI.main(null);
 										frame.dispose();
 									}
 									/*

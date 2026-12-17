@@ -34,13 +34,14 @@ import sortierung.MyComparator4;
  * Studierendensekretariat-Maske
  */
 public class StudierendensekretariatGUI extends JPanel {
+	private static final long serialVersionUID = 1L;
 	private boolean DEBUG = false;
 	private static String anmeldename;
 	private static JFrame frame;
 
 	public StudierendensekretariatGUI(String anmeldename) {
 
-		this.anmeldename = anmeldename;
+		StudierendensekretariatGUI.anmeldename = anmeldename;
 
 		/*
 		 * die in der Datenbank (Tabelle Studenten) befindlichen Daten werden ausgelesen
@@ -100,8 +101,7 @@ public class StudierendensekretariatGUI extends JPanel {
 			public void actionPerformed(ActionEvent e) {
 
 				frame.dispose();
-				AnmeldungGUI neu = new AnmeldungGUI();
-				neu.main(null);
+				AnmeldungGUI.main(null);
 			}
 		});
 
@@ -123,6 +123,8 @@ public class StudierendensekretariatGUI extends JPanel {
 	 * TableCellRenderer für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonRenderer extends JButton implements TableCellRenderer {
+		private static final long serialVersionUID = 1L;
+
 		public ButtonRenderer() {
 			setOpaque(true);
 		}
@@ -154,15 +156,15 @@ public class StudierendensekretariatGUI extends JPanel {
 	 * TableCellEditor für das JButton-Objekt (innerhalb der Tabelle)
 	 */
 	static class ButtonEditor extends DefaultCellEditor {
+		private static final long serialVersionUID = 1L;
 		protected JButton button;
 
 		private String label;
 
 		private boolean isPushed;
 		private int buttonRow;
-		private int buttonColumn;
-		private DatenabrufStudent db = new DatenabrufStudent();
-		private ArrayList<Student> ausgabe = db.ausgeben();
+		private transient DatenabrufStudent db = new DatenabrufStudent();
+		private transient ArrayList<Student> ausgabe = db.ausgeben();
 
 		public ButtonEditor(JCheckBox checkBox) {
 			super(checkBox);
@@ -184,7 +186,6 @@ public class StudierendensekretariatGUI extends JPanel {
 				 */
 				if (ausgabe.get(row).getTätigkeitsnachweis().equals("nein")) {
 					buttonRow = row;
-					buttonColumn = column;
 					
 						label = (value == null) ? "" : value.toString();
 						button.setText(label);
@@ -225,8 +226,8 @@ public class StudierendensekretariatGUI extends JPanel {
 
 						} 
 						frame.dispose();
-						StudierendensekretariatGUI neu = new StudierendensekretariatGUI(anmeldename);
-						neu.main(null);
+						new StudierendensekretariatGUI(anmeldename);
+						StudierendensekretariatGUI.main(null);
 					}
 				}
 
